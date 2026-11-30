@@ -8,7 +8,6 @@ import Features from "../components/Features";
 const Home = () => {
   return (
     <Box background="white" flex="grow">
-      <Header />
 
       <Hero />
 
