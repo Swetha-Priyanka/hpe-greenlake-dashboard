@@ -1,10 +1,8 @@
 
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import {
-  Anchor,
   Box,
   Button,
-  Carousel,
   Heading,
   Image,
   ResponsiveContext,
@@ -16,6 +14,8 @@ import {
   Database,
   Server,
   ShieldSecurity,
+  FormPrevious,
+  FormNext,
 } from "grommet-icons";
 
 const privateCloudProducts = [
@@ -112,6 +112,18 @@ const capabilities = [
 const Overview = () => {
   const size = useContext(ResponsiveContext);
   const isSmall = size === "small";
+  const [activeProductIndex, setActiveProductIndex] = useState(0);
+  const activeProduct = privateCloudProducts[activeProductIndex];
+
+  const showPreviousProduct = () =>
+    setActiveProductIndex((current) =>
+      current === 0 ? privateCloudProducts.length - 1 : current - 1
+    );
+
+  const showNextProduct = () =>
+    setActiveProductIndex((current) =>
+      current === privateCloudProducts.length - 1 ? 0 : current + 1
+    );
 
   return (
     <Box fill="horizontal" gap="xlarge" pad={{ vertical: "medium" }}>
@@ -241,73 +253,165 @@ const Overview = () => {
           </Text>
         </Box>
 
-        <Box
-          border={{ color: "border", size: "1px" }}
-          round="small"
-          background="background-front"
-          pad={isSmall ? "small" : "medium"}
-          gap="medium"
-        >
-          <Carousel
-            a11yTitle="HPE Private Cloud product carousel"
-            controls="arrows"
-            wrap
-            height={isSmall ? "large" : "medium"}
+        {/* Wide HPE-style promotional carousel */}
+        <Box gap="small" width="100%" overflow="hidden">
+          <Box
+            direction="row"
+            align="center"
+            gap="small"
+            width="100%"
+            overflow="hidden"
           >
-            {privateCloudProducts.map((product) => (
+            {!isSmall && (
               <Box
-                key={product.name}
-                direction={isSmall ? "column" : "row"}
+                width="40px"
+                height="40px"
+                flex={{ grow: 0, shrink: 0 }}
                 align="center"
-                gap="medium"
-                pad="small"
-                height={isSmall ? "large" : "medium"}
-                overflow="hidden"
+                justify="center"
+                round="full"
+                background="background-front"
+                border={{ color: "border", size: "1px" }}
               >
-                <Box
-                  width={isSmall ? "100%" : "50%"}
-                  height={isSmall ? "50%" : "100%"}
-                  round="small"
-                  overflow="hidden"
-                  flex={{ grow: 1, shrink: 1 }}
-                >
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fit="cover"
-                    fill
-                  />
-                </Box>
-
-                <Box
-                  flex={{ grow: 1, shrink: 1 }}
-                  gap="small"
-                  justify="center"
-                  width={isSmall ? "100%" : "50%"}
-                >
-                  <Text color="brand" size="xsmall" weight="bold">
-                    {product.category}
-                  </Text>
-
-                  <Heading level={3} size="medium" margin="none">
-                    {product.name}
-                  </Heading>
-
-                  <Text color="text-weak" size="small">
-                    {product.description}
-                  </Text>
-
-                  <Anchor
-                    href={product.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    label={product.action}
-                    color="brand"
-                  />
-                </Box>
+                <Button
+                  a11yTitle="Previous private cloud product"
+                  icon={<FormPrevious size="large" color="dark-1" />}
+                  onClick={showPreviousProduct}
+                  plain
+                  hoverIndicator
+                  color="dark-1"
+                />
               </Box>
+            )}
+
+            <Box
+              direction={isSmall ? "column" : "row"}
+              flex={{ grow: 1, shrink: 1 }}
+              height={isSmall ? "auto" : "400px"}
+              overflow="hidden"
+              round="medium"
+              border={{ color: "border", size: "1px" }}
+              background="background-front"
+              elevation="small"
+              gap="none"
+            >
+              <Box
+                width={isSmall ? "100%" : "50%"}
+                height={isSmall ? "220px" : "100%"}
+                overflow="hidden"
+                flex={isSmall ? false : { grow: 1, shrink: 1 }}
+              >
+                <Image
+                  src={activeProduct.image}
+                  alt={activeProduct.name}
+                  fit="cover"
+                  fill
+                />
+              </Box>
+
+              <Box
+                width={isSmall ? "100%" : "50%"}
+                flex={isSmall ? false : { grow: 1, shrink: 1 }}
+                justify="center"
+                align="start"
+                pad={{
+                  horizontal: isSmall ? "medium" : "large",
+                  vertical: isSmall ? "medium" : "large",
+                }}
+                gap="medium"
+                background="#F1FBF8"
+              >
+                <Text color="brand" size="small" weight="bold">
+                  {activeProduct.category}
+                </Text>
+
+                <Heading
+                  level={3}
+                  size={isSmall ? "medium" : "large"}
+                  margin="none"
+                >
+                  {activeProduct.name}
+                </Heading>
+
+                <Text color="text-weak" size="medium">
+                  {activeProduct.description}
+                </Text>
+
+                <Button
+                  label={`${activeProduct.action}  →`}
+                  primary
+                  color="brand"
+                  onClick={() =>
+                    window.open(
+                      activeProduct.link,
+                      "_blank",
+                      "noopener,noreferrer"
+                    )
+                  }
+                />
+              </Box>
+            </Box>
+
+            {!isSmall && (
+              <Box
+                width="40px"
+                height="40px"
+                flex={{ grow: 0, shrink: 0 }}
+                align="center"
+                justify="center"
+                round="full"
+                background="background-front"
+                border={{ color: "border", size: "1px" }}
+              >
+                <Button
+                  a11yTitle="Next private cloud product"
+                  icon={<FormNext size="large" color="dark-1" />}
+                  onClick={showNextProduct}
+                  plain
+                  hoverIndicator
+                  color="dark-1"
+                />
+              </Box>
+            )}
+          </Box>
+
+          <Box direction="row" justify="center" align="center" gap="small" pad={{ top: "small" }}>
+            {isSmall && (
+              <Button
+                a11yTitle="Previous private cloud product"
+                icon={<FormPrevious />}
+                onClick={showPreviousProduct}
+                plain
+                hoverIndicator
+              />
+            )}
+            {privateCloudProducts.map((product, index) => (
+              <Button
+                key={product.name}
+                a11yTitle={`Show ${product.name}`}
+                onClick={() => setActiveProductIndex(index)}
+                plain
+                hoverIndicator={false}
+                icon={
+                  <Box
+                    width={index === activeProductIndex ? "24px" : "10px"}
+                    height="10px"
+                    round="full"
+                    background={index === activeProductIndex ? "brand" : "border"}
+                  />
+                }
+              />
             ))}
-          </Carousel>
+            {isSmall && (
+              <Button
+                a11yTitle="Next private cloud product"
+                icon={<FormNext />}
+                onClick={showNextProduct}
+                plain
+                hoverIndicator
+              />
+            )}
+          </Box>
         </Box>
       </Box>
 
