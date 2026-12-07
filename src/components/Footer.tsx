@@ -1,5 +1,11 @@
 
-import { Anchor, Box, Text } from "grommet";
+import {
+  Anchor,
+  Box,
+  Text,
+  ResponsiveContext,
+} from "grommet";
+import { useContext } from "react";
 
 const sections = [
   {
@@ -60,29 +66,57 @@ const sections = [
   },
 ];
 
+const footerUrl = "https://www.hpe.com/in/en/home.html";
+
 const Footer = () => {
+  const size = useContext(ResponsiveContext);
+
+  const isMobile = size === "small";
+  const isTablet = size === "medium";
+
+  const columnWidth = isMobile
+    ? "100%"
+    : isTablet
+      ? "30%"
+      : "18%";
+
   return (
     <Box
+      as="footer"
       width="100%"
       background="#000000"
-      pad="0"
-      gap="0"
+      gap="none"
     >
       {/* Top action links */}
       <Box
         direction="row"
         align="center"
-        pad={{ horizontal: "32px", vertical: "18px" }}
+        wrap
+        gap="large"
+        pad={{
+          horizontal: "32px",
+          vertical: "18px",
+        }}
       >
-        <Anchor href="https://www.hpe.com/in/en/home.html"
-          label="How to buy" color="#ffffff" size="small" />
-        <Anchor href="https://www.hpe.com/in/en/home.html"
-          label="Product support" color="#ffffff" size="small" />
-        <Anchor href="https://www.hpe.com/in/en/home.html"
-          label="Chat with us" color="#ffffff" size="small" />
+        {["How to buy", "Product support", "Chat with us"].map(
+          (item) => (
+            <Anchor
+              key={item}
+              href={footerUrl}
+              label={item}
+              color="#ffffff"
+              size="small"
+            />
+          )
+        )}
       </Box>
 
-      <Box border={{ side: "top", color: "#444444" }} />
+      <Box
+        border={{
+          side: "top",
+          color: "#444444",
+        }}
+      />
 
       {/* Footer columns */}
       <Box
@@ -90,7 +124,7 @@ const Footer = () => {
         justify="between"
         align="start"
         wrap
-        gap={{ column: "24px", row: "20px" }}
+        gap={{ column: "24px", row: "24px" }}
         pad={{
           horizontal: "32px",
           top: "28px",
@@ -100,14 +134,14 @@ const Footer = () => {
         {sections.map((section) => (
           <Box
             key={section.title}
-            width="18%"
-            gap="8px"
+            width={columnWidth}
+            gap="small"
           >
             <Text
-              color="white"
+              color="#ffffff"
               weight="bold"
               size="small"
-              margin={{ bottom: "5px" }}
+              margin={{ bottom: "xsmall" }}
             >
               {section.title}
             </Text>
@@ -115,7 +149,7 @@ const Footer = () => {
             {section.links.map((link) => (
               <Anchor
                 key={link}
-                href="https://www.hpe.com/in/en/home.html"
+                href={footerUrl}
                 label={link}
                 color="#cccccc"
                 size="xsmall"
@@ -125,15 +159,20 @@ const Footer = () => {
         ))}
       </Box>
 
-      <Box border={{ side: "top", color: "#444444" }} />
+      <Box
+        border={{
+          side: "top",
+          color: "#444444",
+        }}
+      />
 
       {/* Bottom legal section */}
       <Box
-        direction="row"
+        direction={isMobile ? "column" : "row"}
         justify="between"
-        align="center"
+        align={isMobile ? "start" : "center"}
         wrap
-        gap="12px"
+        gap="medium"
         pad={{
           horizontal: "32px",
           vertical: "18px",
@@ -143,11 +182,16 @@ const Footer = () => {
           © Copyright 2026 Hewlett Packard Enterprise Development LP
         </Text>
 
-        <Box direction="row" gap="20px" wrap>
+        <Box
+          direction="row"
+          align="center"
+          wrap
+          gap="medium"
+        >
           {["Privacy", "Terms of Use", "Sitemap"].map((item) => (
             <Anchor
               key={item}
-              href="https://www.hpe.com/in/en/home.html"
+              href={footerUrl}
               label={item}
               color="#cccccc"
               size="xsmall"
@@ -155,7 +199,7 @@ const Footer = () => {
           ))}
 
           <Anchor
-            href="https://www.hpe.com/in/en/home.html"
+            href={footerUrl}
             label="India (en)"
             color="#ffffff"
             size="xsmall"

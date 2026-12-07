@@ -24,16 +24,30 @@ const Hero = () => {
         position: "center",
       }}
       height={{ min: "560px" }}
+      width="100%"
       justify="center"
-      pad={{ horizontal: "8%", vertical: "large" }}
+      pad={{
+        horizontal: "8%",
+        vertical: "large",
+      }}
     >
+      {/* Dark overlay */}
       <Box
-        background={{ color: "#001D1A", opacity: 0.78 }}
+        background={{
+          color: "#001D1A",
+          opacity: 0.78,
+        }}
         fill
         justify="center"
-        pad={{ horizontal: "large", vertical: "xlarge" }}
+        pad={{
+          horizontal: "large",
+          vertical: "xlarge",
+        }}
       >
-        <Box width="large" gap="medium">
+        <Box
+          width="100%"
+          gap="medium"
+        >
           <Text
             color="#5BE3B0"
             weight="bold"
@@ -45,7 +59,10 @@ const Hero = () => {
           <Heading
             level={1}
             color="white"
-            margin={{ top: "small", bottom: "small" }}
+            margin={{
+              top: "small",
+              bottom: "small",
+            }}
             size="large"
           >
             Accelerate your business with the power of hybrid cloud
@@ -61,9 +78,18 @@ const Hero = () => {
 
           <Box
             direction="row-responsive"
+            align="center"
             gap="medium"
             margin={{ top: "medium" }}
           >
+
+          <Button
+              label="Launch GreenLake"
+              color="white"
+              onClick={() => {
+    window.location.href = "/greenlake/login";
+  }}
+            />
             <Button
               primary
               label="Explore the platform"
@@ -76,6 +102,8 @@ const Hero = () => {
               color="white"
               onClick={scrollToContact}
             />
+
+
           </Box>
         </Box>
       </Box>

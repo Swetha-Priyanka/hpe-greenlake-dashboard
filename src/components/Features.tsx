@@ -39,29 +39,46 @@ const Features = () => {
   return (
     <Box
       id="platform-features"
-      pad={{ horizontal: "large", vertical: "xlarge" }}
+      width="100%"
+      pad={{
+        horizontal: "large",
+        vertical: "xlarge",
+      }}
       background="#F5F7F6"
-      gap="medium"
+      gap="large"
     >
-      <Box align="center" gap="small">
-        <Text color="#01A982" weight="bold">
+      {/* Section Heading */}
+      <Box
+        align="center"
+        gap="small"
+      >
+        <Text
+          color="#01A982"
+          weight="bold"
+          size="small"
+        >
           ONE UNIFIED PLATFORM
         </Text>
 
-        <Heading level={2} margin="none">
+        <Heading
+          level={2}
+          margin="none"
+          textAlign="center"
+        >
           Everything you need to manage IT
         </Heading>
 
         <Text
           color="#555555"
           textAlign="center"
-          size="large"
+          size="medium"
         >
           Simplify your IT environment with powerful
           enterprise capabilities.
         </Text>
       </Box>
 
+      {/* Feature Cards */}
       <Box
         direction="row-responsive"
         wrap
@@ -71,13 +88,20 @@ const Features = () => {
         {features.map((feature) => (
           <Card
             key={feature.number}
-            width="medium"
             background="white"
-            elevation="small"
+            elevation="none"
+            border={{
+              color: "#E5EAE8",
+              size: "1px",
+            }}
             round="small"
             flex="grow"
+            width="medium"
           >
-            <CardBody pad="large" gap="medium">
+            <CardBody
+              pad="large"
+              gap="medium"
+            >
               <Heading
                 level={3}
                 color="#01A982"
@@ -86,11 +110,14 @@ const Features = () => {
                 {feature.number}
               </Heading>
 
-              <Heading level={3} margin="none">
+              <Heading
+                level={3}
+                margin="none"
+              >
                 {feature.title}
               </Heading>
 
-              <Text color="#666666">
+              <Text color="#555555">
                 {feature.description}
               </Text>
 
@@ -99,9 +126,6 @@ const Features = () => {
                 color="#01A982"
                 plain
                 alignSelf="start"
-                onClick={() =>
-                  console.log(`Selected: ${feature.title}`)
-                }
               />
             </CardBody>
           </Card>

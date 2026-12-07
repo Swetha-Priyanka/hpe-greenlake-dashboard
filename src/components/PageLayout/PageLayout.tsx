@@ -1,5 +1,5 @@
 
-import { Box} from "grommet";
+import { Box } from "grommet";
 import type { ReactNode } from "react";
 import Footer from "../Footer";
 
@@ -12,6 +12,7 @@ const PageLayout = ({ children }: PageLayoutProps) => {
     <Box
       direction="column"
       width="100%"
+      style ={{minHeight:"100vh"}}
     >
       {/* Header and Page Content */}
       <Box

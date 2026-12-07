@@ -13,36 +13,129 @@ import {
   Menu,
 } from "grommet";
 
+import { Filter } from "grommet-icons";
 import { useState, type ReactNode } from "react";
 import { useNotification } from "../components/Notification/NotificationContext";
 import EmptyState from "../components/Emptystate/Emptystate";
 
-const solutionsData = [
-  { id: 1, name: "Hybrid Cloud Platform", category: "Cloud", status: "Healthy", owner: "Cloud Team" },
-  { id: 2, name: "AI Infrastructure", category: "Artificial Intelligence", status: "Healthy", owner: "AI Team" },
-  { id: 3, name: "Data Management", category: "Data", status: "Warning", owner: "Data Team" },
-  { id: 4, name: "IT Operations", category: "Operations", status: "Healthy", owner: "IT Team" },
-  { id: 5, name: "Private Cloud", category: "Cloud", status: "Critical", owner: "Cloud Team" },
-  { id: 6, name: "Enterprise Storage", category: "Storage", status: "Healthy", owner: "Infrastructure Team" },
-  { id: 7, name: "Edge Computing", category: "Compute", status: "Warning", owner: "Network Team" },
-  { id: 8, name: "Cloud Security", category: "Security", status: "Healthy", owner: "Security Team" },
+interface SolutionRow {
+  id: number;
+  name: string;
+  category: string;
+  offering: string;
+  description: string;
+}
+
+const solutionsData: SolutionRow[] = [
+  {
+    id: 1,
+    name: "HPE Private Cloud PC3000",
+    category: "Private Cloud",
+    offering: "Cloud Infrastructure",
+    description:
+      "Build a self-managed private cloud with simplified virtualization and unified infrastructure management.",
+  },
+  {
+    id: 2,
+    name: "HPE Private Cloud PC7000",
+    category: "Private Cloud",
+    offering: "Cloud Infrastructure",
+    description:
+      "Modernize multi-generation IT with a fully managed private cloud experience for bare metal, VMs and containers.",
+  },
+  {
+    id: 3,
+    name: "HPE Private Cloud AI",
+    category: "Artificial Intelligence",
+    offering: "AI Infrastructure",
+    description:
+      "Accelerate enterprise AI adoption with a turnkey private AI platform co-developed with NVIDIA.",
+  },
+  {
+    id: 4,
+    name: "HPE Morpheus Software",
+    category: "Cloud Operations",
+    offering: "Cloud Management",
+    description:
+      "Simplify hybrid cloud provisioning, virtualization, automation and governance through a unified control plane.",
+  },
+  {
+    id: 5,
+    name: "HPE OpsRamp Software",
+    category: "Cloud Operations",
+    offering: "IT Operations",
+    description:
+      "Gain full-stack observability, predictive insights and intelligent automation across hybrid IT environments.",
+  },
+  {
+    id: 6,
+    name: "HPE Aruba Networking Central",
+    category: "Networking",
+    offering: "Network Management",
+    description:
+      "Unify cloud-native network management with AI-powered insights, automation and edge-to-cloud security.",
+  },
+  {
+    id: 7,
+    name: "HPE Alletra Storage MP B10000",
+    category: "Data Storage",
+    offering: "Enterprise Storage",
+    description:
+      "Simplify enterprise data management with modern, scalable block storage and cloud-based management.",
+  },
+  {
+    id: 8,
+    name: "HPE Compute Ops Management",
+    category: "Compute",
+    offering: "Infrastructure Management",
+    description:
+      "Monitor, manage and gain visibility into distributed HPE compute infrastructure.",
+  },
+  {
+    id: 9,
+    name: "HPE Alletra Storage MP X10000",
+    category: "Data Storage",
+    offering: "Enterprise Storage",
+    description:
+      "Accelerate data-intensive workloads with scalable, high-performance object storage.",
+  },
+  {
+    id: 10,
+    name: "GreenLake Flex Solutions",
+    category: "Hybrid Cloud",
+    offering: "Consumption-based IT",
+    description:
+      "Build flexible infrastructure solutions with simplified management and pay-per-use consumption.",
+  },
+  {
+    id: 11,
+    name: "HPE Networking EdgeConnect",
+    category: "Networking",
+    offering: "Network Security",
+    description:
+      "Enable secure connectivity across distributed environments with SD-WAN and SASE capabilities.",
+  },
 ];
 
-type SolutionRow = (typeof solutionsData)[number];
-
-type SolutionColumn = "name" | "category" | "status" | "owner";
+type SolutionColumn =
+  | "name"
+  | "category"
+  | "offering"
+  | "description";
 
 const defaultColumnOrder: SolutionColumn[] = [
   "name",
   "category",
-  "status",
-  "owner",
+  "offering",
+  "description",
 ];
 
 const SolutionsPage = () => {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 5;
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
+  const pageSizeOptions = [5, 10, 20, 50];
 
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
@@ -51,15 +144,13 @@ const SolutionsPage = () => {
 
   // Applied filters
   const [selectedName, setSelectedName] = useState("All");
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedOwners, setSelectedOwners] = useState<string[]>([]);
+  const [selectedOfferings, setSelectedOfferings] = useState<string[]>([]);
 
   // Temporary filter values
   const [pendingName, setPendingName] = useState("All");
-  const [pendingStatuses, setPendingStatuses] = useState<string[]>([]);
   const [pendingCategories, setPendingCategories] = useState<string[]>([]);
-  const [pendingOwners, setPendingOwners] = useState<string[]>([]);
+  const [pendingOfferings, setPendingOfferings] = useState<string[]>([]);
 
   const { showNotification } = useNotification();
 
@@ -70,21 +161,19 @@ const SolutionsPage = () => {
   const [columnOrder, setColumnOrder] =
     useState<SolutionColumn[]>(defaultColumnOrder);
 
-  const statuses = ["Healthy", "Warning", "Critical"];
-
   const categories = [
     ...new Set(solutionsData.map((item) => item.category)),
   ];
 
-  const owners = [
-    ...new Set(solutionsData.map((item) => item.owner)),
+  const offerings = [
+    ...new Set(solutionsData.map((item) => item.offering)),
   ];
 
   const columnLabels: Record<SolutionColumn, string> = {
     name: "Solution Name",
     category: "Category",
-    status: "Status",
-    owner: "Owner",
+    offering: "Offering",
+    description: "Description",
   };
 
   // Filter data
@@ -97,31 +186,33 @@ const SolutionsPage = () => {
     const matchesName =
       selectedName === "All" || item.name === selectedName;
 
-    const matchesStatus =
-      selectedStatuses.length === 0 ||
-      selectedStatuses.includes(item.status);
-
     const matchesCategory =
       selectedCategories.length === 0 ||
       selectedCategories.includes(item.category);
 
-    const matchesOwner =
-      selectedOwners.length === 0 ||
-      selectedOwners.includes(item.owner);
+    const matchesOffering =
+      selectedOfferings.length === 0 ||
+      selectedOfferings.includes(item.offering);
 
     return (
       matchesSearch &&
       matchesName &&
-      matchesStatus &&
       matchesCategory &&
-      matchesOwner
+      matchesOffering
     );
   });
 
   // Pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredData.length / rowsPerPage)
+  );
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
   const paginatedData = filteredData.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
+    (safeCurrentPage - 1) * rowsPerPage,
+    safeCurrentPage * rowsPerPage
   );
 
   // Row selection
@@ -146,7 +237,9 @@ const SolutionsPage = () => {
   const toggleRow = (id: number, checked: boolean) => {
     setSelectedRows((previous) =>
       checked
-        ? [...previous, id]
+        ? previous.includes(id)
+          ? previous
+          : [...previous, id]
         : previous.filter((item) => item !== id)
     );
   };
@@ -167,18 +260,16 @@ const SolutionsPage = () => {
   // Open filters with currently applied values
   const openFilters = () => {
     setPendingName(selectedName);
-    setPendingStatuses([...selectedStatuses]);
     setPendingCategories([...selectedCategories]);
-    setPendingOwners([...selectedOwners]);
+    setPendingOfferings([...selectedOfferings]);
     setShowFilters(true);
   };
 
   // Apply filters
   const applyFilters = () => {
     setSelectedName(pendingName);
-    setSelectedStatuses([...pendingStatuses]);
     setSelectedCategories([...pendingCategories]);
-    setSelectedOwners([...pendingOwners]);
+    setSelectedOfferings([...pendingOfferings]);
 
     setSelectedRows([]);
     setCurrentPage(1);
@@ -188,17 +279,20 @@ const SolutionsPage = () => {
   // Clear temporary filters
   const clearFilters = () => {
     setPendingName("All");
-    setPendingStatuses([]);
     setPendingCategories([]);
-    setPendingOwners([]);
+    setPendingOfferings([]);
   };
 
   // Reset applied filters
   const resetAppliedFilters = () => {
     setSelectedName("All");
-    setSelectedStatuses([]);
     setSelectedCategories([]);
-    setSelectedOwners([]);
+    setSelectedOfferings([]);
+
+    setPendingName("All");
+    setPendingCategories([]);
+    setPendingOfferings([]);
+
     setSearch("");
     setSelectedRows([]);
     setCurrentPage(1);
@@ -215,42 +309,36 @@ const SolutionsPage = () => {
   > = {
     name: {
       property: "name",
-      header: <Text size="small" weight="bold">Solution Name</Text>,
+      header: "Solution",
       render: (item) => (
-        <Text size="small" weight="bold">{item.name}</Text>
+        <Text size="small" weight="bold">
+          {item.name}
+        </Text>
       ),
     },
     category: {
       property: "category",
-      header: <Text size="small" weight="bold">Category</Text>,
+      header: "Category",
       render: (item) => (
         <Text size="small">{item.category}</Text>
       ),
     },
-    status: {
-      property: "status",
-      header: <Text size="small" weight="bold">Status</Text>,
+    offering: {
+      property: "offering",
+      header: "Offering",
       render: (item) => (
-        <Text
-          size="small"
-          weight="bold"
-          color={
-            item.status === "Healthy"
-              ? "status-ok"
-              : item.status === "Warning"
-                ? "status-warning"
-                : "status-critical"
-          }
-        >
-          {item.status}
-        </Text>
+        <Text size="small">{item.offering}</Text>
       ),
     },
-    owner: {
-      property: "owner",
-      header: <Text size="small" weight="bold">Owner</Text>,
+    description: {
+      property: "description",
+      header: "Description",
       render: (item) => (
-        <Text size="small">{item.owner}</Text>
+        <Box width={{ max: "480px" }}>
+          <Text size="small" color="dark-3">
+            {item.description}
+          </Text>
+        </Box>
       ),
     },
   };
@@ -291,8 +379,10 @@ const SolutionsPage = () => {
         return previous;
       }
 
-      [updated[index], updated[target]] =
-        [updated[target], updated[index]];
+      [updated[index], updated[target]] = [
+        updated[target],
+        updated[index],
+      ];
 
       return updated;
     });
@@ -317,20 +407,22 @@ const SolutionsPage = () => {
     if (selected.length === 0) return;
 
     const csvRows = [
-      ["Solution Name", "Category", "Status", "Owner"],
+      ["Solution Name", "Category", "Offering", "Description"],
       ...selected.map((item) => [
         item.name,
         item.category,
-        item.status,
-        item.owner,
+        item.offering,
+        item.description,
       ]),
     ];
 
     const csv = csvRows
       .map((row) =>
-        row.map((value) =>
-          `"${String(value).replace(/"/g, '""')}"`
-        ).join(",")
+        row
+          .map((value) =>
+            `"${String(value).replace(/"/g, '""')}"`
+          )
+          .join(",")
       )
       .join("\n");
 
@@ -343,9 +435,14 @@ const SolutionsPage = () => {
 
     link.href = url;
     link.download = "hpe-greenlake-solutions.csv";
-    link.click();
 
-    URL.revokeObjectURL(url);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
 
     showNotification({
       title: "Export successful",
@@ -356,14 +453,119 @@ const SolutionsPage = () => {
 
   return (
     <>
-      <Box gap="medium" width="100%">
+      <Box
+        gap="medium"
+        width="100%"
+        pad={{
+          horizontal: "large",
+          vertical: "medium",
+        }}
+      >
+        {/* HPE GreenLake introduction */}
+        <Box
+          background="dark-1"
+          pad={{ horizontal: "large", vertical: "large" }}
+          gap="small"
+          border={{
+            side: "left",
+            color: "brand",
+            size: "medium",
+          }}
+        >
+          <Text
+            size="xsmall"
+            color="white"
+            weight="bold"
+          >
+            HPE GREENLAKE
+          </Text>
+
+          <Heading
+            level={1}
+            size="large"
+            margin="none"
+            color="white"
+          >
+            Solutions for a hybrid cloud world
+          </Heading>
+
+          <Box width={{ max: "850px" }}>
+            <Text size="small" color="white">
+              Discover HPE GreenLake solutions that simplify hybrid
+              cloud operations, accelerate AI adoption, modernize
+              infrastructure and connect your business from edge to cloud.
+            </Text>
+          </Box>
+        </Box>
+
+        {/* Portfolio highlights */}
+        <Box
+          direction="row"
+          gap="medium"
+          wrap
+        >
+          <Box
+            flex="grow"
+            background="white"
+            border={{ color: "light-3" }}
+            pad="medium"
+            gap="xsmall"
+          >
+            <Text size="xsmall" color="dark-3">
+              Portfolio solutions
+            </Text>
+            <Heading level={2} size="large" margin="none">
+              {solutionsData.length}
+            </Heading>
+            <Text size="xsmall" color="dark-3">
+              Explore HPE offerings
+            </Text>
+          </Box>
+
+          <Box
+            flex="grow"
+            background="white"
+            border={{ color: "light-3" }}
+            pad="medium"
+            gap="xsmall"
+          >
+            <Text size="xsmall" color="dark-3">
+              Focus areas
+            </Text>
+            <Heading level={2} size="large" margin="none">
+              {categories.length}
+            </Heading>
+            <Text size="xsmall" color="dark-3">
+              Across the HPE portfolio
+            </Text>
+          </Box>
+
+          <Box
+            flex="grow"
+            background="white"
+            border={{ color: "light-3" }}
+            pad="medium"
+            gap="xsmall"
+          >
+            <Text size="xsmall" color="dark-3">
+              Technology coverage
+            </Text>
+            <Heading level={2} size="large" margin="none">
+              Edge to Cloud
+            </Heading>
+            <Text size="xsmall" color="dark-3">
+              A unified experience
+            </Text>
+          </Box>
+        </Box>
+
+        {/* Solutions portfolio */}
         <Box
           background="white"
-          round="medium"
-          elevation="small"
           pad="medium"
           gap="medium"
           width="100%"
+          border={{ color: "light-3" }}
         >
           {/* Table heading */}
           <Box
@@ -374,35 +576,38 @@ const SolutionsPage = () => {
             gap="small"
           >
             <Box gap="xsmall">
-              <Heading level={3} size="small" margin="none">
-                Solutions
+              <Heading level={2} size="small" margin="none">
+                Explore HPE GreenLake Solutions
               </Heading>
 
               <Text size="xsmall" color="dark-3">
-                Manage your solution inventory.
+                Explore solutions designed to simplify IT,
+                unlock data insights and accelerate business transformation.
               </Text>
             </Box>
 
-            <Menu
-              label={
-                <Button
-                  label="Actions"
-                  secondary
-                  size="small"
-                  disabled={selectedRows.length === 0}
-                />
-              }
-              items={[
-                {
-                  label: "Export selected",
-                  onClick: exportSelected,
-                },
-                {
-                  label: "Clear selection",
-                  onClick: clearSelection,
-                },
-              ]}
-            />
+            {selectedRows.length > 0 ? (
+              <Menu
+                label="Actions"
+                items={[
+                  {
+                    label: "Export selected",
+                    onClick: exportSelected,
+                  },
+                  {
+                    label: "Clear selection",
+                    onClick: clearSelection,
+                  },
+                ]}
+              />
+            ) : (
+              <Button
+                label="Actions"
+                secondary
+                size="small"
+                disabled
+              />
+            )}
           </Box>
 
           {/* Toolbar */}
@@ -414,7 +619,7 @@ const SolutionsPage = () => {
           >
             <Box flex="grow" width={{ min: "180px" }}>
               <TextInput
-                placeholder="Search solutions..."
+                placeholder="Search GreenLake solutions..."
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
@@ -424,9 +629,9 @@ const SolutionsPage = () => {
             </Box>
 
             <Button
-              label="Filters"
-              secondary
-              size="small"
+              icon={<Filter size="medium" />}
+              tip="Filters"
+              a11yTitle="Open filters"
               onClick={openFilters}
             />
 
@@ -446,7 +651,7 @@ const SolutionsPage = () => {
             wrap
           >
             <Text size="small" color="dark-3">
-              {filteredData.length} items
+              Showing {filteredData.length} solutions
             </Text>
 
             {selectedRows.length > 0 && (
@@ -459,7 +664,7 @@ const SolutionsPage = () => {
           {/* Table, single pagination and empty state */}
           {filteredData.length > 0 ? (
             <>
-              <Box overflow="auto">
+              <Box width="100%" overflow="auto">
                 <DataTable
                   columns={columns}
                   data={paginatedData}
@@ -469,15 +674,36 @@ const SolutionsPage = () => {
                 />
               </Box>
 
+              {/* Single pagination */}
               <Box
                 direction="row"
-                justify="end"
+                justify="between"
                 align="center"
+                wrap
+                gap="medium"
                 pad={{ top: "small" }}
               >
+                <Box direction="row" align="center" gap="small">
+                  <Text size="small" color="dark-3">
+                    Items per page
+                  </Text>
+
+                  <Box width="80px">
+                    <Select
+                      size="small"
+                      value={rowsPerPage}
+                      options={pageSizeOptions}
+                      onChange={({ option }) => {
+                        setRowsPerPage(option);
+                        setCurrentPage(1);
+                      }}
+                    />
+                  </Box>
+                </Box>
+
                 <Pagination
                   numberItems={filteredData.length}
-                  page={currentPage}
+                  page={safeCurrentPage}
                   step={rowsPerPage}
                   size="small"
                   summary
@@ -539,39 +765,20 @@ const SolutionsPage = () => {
               gap="medium"
               pad={{ right: "small" }}
             >
-              {/* Name */}
+              {/* Solution name */}
               <Box flex={{ shrink: 0 }} gap="small">
                 <Text size="small" weight="bold">
-                  Name
+                  Solution
                 </Text>
 
                 <Select
-                  options={["All", ...solutionsData.map((item) => item.name)]}
+                  options={[
+                    "All",
+                    ...solutionsData.map((item) => item.name),
+                  ]}
                   value={pendingName}
                   onChange={({ option }) => setPendingName(option)}
                 />
-              </Box>
-
-              {/* Status */}
-              <Box flex={{ shrink: 0 }} gap="small">
-                <Text size="small" weight="bold">
-                  Status
-                </Text>
-
-                {statuses.map((item) => (
-                  <CheckBox
-                    key={item}
-                    label={item}
-                    checked={pendingStatuses.includes(item)}
-                    onChange={() =>
-                      toggleFilter(
-                        item,
-                        pendingStatuses,
-                        setPendingStatuses
-                      )
-                    }
-                  />
-                ))}
               </Box>
 
               {/* Category */}
@@ -596,22 +803,22 @@ const SolutionsPage = () => {
                 ))}
               </Box>
 
-              {/* Owner */}
+              {/* Offering */}
               <Box flex={{ shrink: 0 }} gap="small">
                 <Text size="small" weight="bold">
-                  Owner
+                  Offering
                 </Text>
 
-                {owners.map((item) => (
+                {offerings.map((item) => (
                   <CheckBox
                     key={item}
                     label={item}
-                    checked={pendingOwners.includes(item)}
+                    checked={pendingOfferings.includes(item)}
                     onChange={() =>
                       toggleFilter(
                         item,
-                        pendingOwners,
-                        setPendingOwners
+                        pendingOfferings,
+                        setPendingOfferings
                       )
                     }
                   />
