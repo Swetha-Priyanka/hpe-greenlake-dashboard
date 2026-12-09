@@ -11,111 +11,16 @@ import {
   TextInput,
   Layer,
   Menu,
+  Spinner,
 } from "grommet";
 
 import { Filter } from "grommet-icons";
-import { useState, type ReactNode } from "react";
-import { useNotification } from "../components/Notification/NotificationContext";
+import { useEffect, useState, type ReactNode } from "react";
+import { useNotification } from "../components/Notification/useNotification";
 import EmptyState from "../components/Emptystate/Emptystate";
+import { getSolutions, type Solution } from "../services/solutionService";
 
-interface SolutionRow {
-  id: number;
-  name: string;
-  category: string;
-  offering: string;
-  description: string;
-}
-
-const solutionsData: SolutionRow[] = [
-  {
-    id: 1,
-    name: "HPE Private Cloud PC3000",
-    category: "Private Cloud",
-    offering: "Cloud Infrastructure",
-    description:
-      "Build a self-managed private cloud with simplified virtualization and unified infrastructure management.",
-  },
-  {
-    id: 2,
-    name: "HPE Private Cloud PC7000",
-    category: "Private Cloud",
-    offering: "Cloud Infrastructure",
-    description:
-      "Modernize multi-generation IT with a fully managed private cloud experience for bare metal, VMs and containers.",
-  },
-  {
-    id: 3,
-    name: "HPE Private Cloud AI",
-    category: "Artificial Intelligence",
-    offering: "AI Infrastructure",
-    description:
-      "Accelerate enterprise AI adoption with a turnkey private AI platform co-developed with NVIDIA.",
-  },
-  {
-    id: 4,
-    name: "HPE Morpheus Software",
-    category: "Cloud Operations",
-    offering: "Cloud Management",
-    description:
-      "Simplify hybrid cloud provisioning, virtualization, automation and governance through a unified control plane.",
-  },
-  {
-    id: 5,
-    name: "HPE OpsRamp Software",
-    category: "Cloud Operations",
-    offering: "IT Operations",
-    description:
-      "Gain full-stack observability, predictive insights and intelligent automation across hybrid IT environments.",
-  },
-  {
-    id: 6,
-    name: "HPE Aruba Networking Central",
-    category: "Networking",
-    offering: "Network Management",
-    description:
-      "Unify cloud-native network management with AI-powered insights, automation and edge-to-cloud security.",
-  },
-  {
-    id: 7,
-    name: "HPE Alletra Storage MP B10000",
-    category: "Data Storage",
-    offering: "Enterprise Storage",
-    description:
-      "Simplify enterprise data management with modern, scalable block storage and cloud-based management.",
-  },
-  {
-    id: 8,
-    name: "HPE Compute Ops Management",
-    category: "Compute",
-    offering: "Infrastructure Management",
-    description:
-      "Monitor, manage and gain visibility into distributed HPE compute infrastructure.",
-  },
-  {
-    id: 9,
-    name: "HPE Alletra Storage MP X10000",
-    category: "Data Storage",
-    offering: "Enterprise Storage",
-    description:
-      "Accelerate data-intensive workloads with scalable, high-performance object storage.",
-  },
-  {
-    id: 10,
-    name: "GreenLake Flex Solutions",
-    category: "Hybrid Cloud",
-    offering: "Consumption-based IT",
-    description:
-      "Build flexible infrastructure solutions with simplified management and pay-per-use consumption.",
-  },
-  {
-    id: 11,
-    name: "HPE Networking EdgeConnect",
-    category: "Networking",
-    offering: "Network Security",
-    description:
-      "Enable secure connectivity across distributed environments with SD-WAN and SASE capabilities.",
-  },
-];
+type SolutionRow = Solution;
 
 type SolutionColumn =
   | "name"
@@ -131,13 +36,16 @@ const defaultColumnOrder: SolutionColumn[] = [
 ];
 
 const SolutionsPage = () => {
+  const [solutionsData, setSolutionsData] = useState<SolutionRow[]>([]);
+  const [isLoadingSolutions, setIsLoadingSolutions] = useState(true);
+  const [solutionsError, setSolutionsError] = useState("");
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
 
   const pageSizeOptions = [5, 10, 20, 50];
 
-  const [selectedRows, setSelectedRows] = useState<number[]>([]);
+  const [selectedRows, setSelectedRows] = useState<Array<string | number>>([]);
 
   const [showFilters, setShowFilters] = useState(false);
   const [showColumns, setShowColumns] = useState(false);
@@ -153,6 +61,33 @@ const SolutionsPage = () => {
   const [pendingOfferings, setPendingOfferings] = useState<string[]>([]);
 
   const { showNotification } = useNotification();
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    const loadSolutions = async () => {
+      try {
+        const solutions = await getSolutions();
+        if (isCurrent) setSolutionsData(solutions);
+      } catch (error) {
+        if (isCurrent) {
+          setSolutionsError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load solutions."
+          );
+        }
+      } finally {
+        if (isCurrent) setIsLoadingSolutions(false);
+      }
+    };
+
+    void loadSolutions();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   // Column customization
   const [visibleColumns, setVisibleColumns] =
@@ -234,7 +169,7 @@ const SolutionsPage = () => {
     }
   };
 
-  const toggleRow = (id: number, checked: boolean) => {
+  const toggleRow = (id: string | number, checked: boolean) => {
     setSelectedRows((previous) =>
       checked
         ? previous.includes(id)
@@ -662,7 +597,22 @@ const SolutionsPage = () => {
           </Box>
 
           {/* Table, single pagination and empty state */}
-          {filteredData.length > 0 ? (
+          {isLoadingSolutions ? (
+            <Box direction="row" align="center" gap="small" pad="medium">
+              <Spinner size="small" />
+              <Text size="small">Loading solutions...</Text>
+            </Box>
+          ) : solutionsError ? (
+            <Box
+              background="status-critical"
+              pad="small"
+              round="small"
+            >
+              <Text color="white" size="small">
+                {solutionsError}
+              </Text>
+            </Box>
+          ) : filteredData.length > 0 ? (
             <>
               <Box width="100%" overflow="auto">
                 <DataTable

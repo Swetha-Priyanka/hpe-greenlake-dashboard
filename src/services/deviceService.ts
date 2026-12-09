@@ -1,14 +1,34 @@
 import type { DeviceFormData, RegisteredDevice } from "../types/device";
 
-interface DevicesResponse {
-  devices: RegisteredDevice[];
-}
-
-interface DeviceResponse {
-  device: RegisteredDevice;
-}
-
 const API_BASE_URL = "/api/devices";
+
+interface ApiDevice {
+  id: string;
+  serialNumber: string;
+  deviceName?: string;
+  deviceType?: string;
+  secondaryIdentifier?: string;
+  location?: string;
+  connectionType?: string;
+  managementIp?: string;
+  environment?: string;
+  status?: string;
+  registeredOn?: string;
+}
+
+const toRegisteredDevice = (device: ApiDevice): RegisteredDevice => ({
+  id: device.id,
+  serialNumber: device.serialNumber,
+  deviceName: device.deviceName ?? "",
+  deviceType: device.deviceType ?? "",
+  secondaryIdentifier: device.secondaryIdentifier ?? "",
+  location: device.location ?? "",
+  connectionType: device.connectionType ?? "",
+  managementIp: device.managementIp ?? "",
+  environment: device.environment ?? "",
+  status: device.status ?? "",
+  registeredOn: device.registeredOn ?? "",
+});
 
 const readErrorMessage = async (response: Response): Promise<string> => {
   try {
@@ -22,8 +42,8 @@ const readErrorMessage = async (response: Response): Promise<string> => {
 export const getDevices = async (): Promise<RegisteredDevice[]> => {
   const response = await fetch(API_BASE_URL);
   if (!response.ok) throw new Error(await readErrorMessage(response));
-  const data = (await response.json()) as DevicesResponse;
-  return data.devices;
+  const data = (await response.json()) as ApiDevice[];
+  return data.map(toRegisteredDevice);
 };
 
 export const registerDevice = async (
@@ -35,8 +55,8 @@ export const registerDevice = async (
     body: JSON.stringify(device),
   });
   if (!response.ok) throw new Error(await readErrorMessage(response));
-  const data = (await response.json()) as DeviceResponse;
-  return data.device;
+  const data = (await response.json()) as ApiDevice;
+  return toRegisteredDevice(data);
 };
 
 export const updateDevice = async (
@@ -49,8 +69,8 @@ export const updateDevice = async (
     body: JSON.stringify(device),
   });
   if (!response.ok) throw new Error(await readErrorMessage(response));
-  const data = (await response.json()) as DeviceResponse;
-  return data.device;
+  const data = (await response.json()) as ApiDevice;
+  return toRegisteredDevice(data);
 };
 
 export const deleteDevice = async (id: string): Promise<void> => {
@@ -73,6 +93,6 @@ export const updateDeviceStatus = async (
     }
   );
   if (!response.ok) throw new Error(await readErrorMessage(response));
-  const data = (await response.json()) as DeviceResponse;
-  return data.device;
+  const data = (await response.json()) as ApiDevice;
+  return toRegisteredDevice(data);
 };

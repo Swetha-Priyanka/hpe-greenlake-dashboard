@@ -9,7 +9,6 @@ import {
   ResponsiveContext,
   Text,
 } from "grommet";
-import Footer from "../components/Footer";
 import PageLayout from "../components/PageLayout/PageLayout";
 
 const HPE_URL =

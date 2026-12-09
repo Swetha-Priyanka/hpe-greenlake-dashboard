@@ -75,7 +75,7 @@ const Login = ({ onLogin, isSigningIn }: LoginProps) => {
   };
 
   return (
-    <PageLayout kind="login">
+    <PageLayout>
       <Box
         fill
         background="#F5F7F6"

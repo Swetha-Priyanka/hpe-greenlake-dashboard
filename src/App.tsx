@@ -279,6 +279,8 @@ function App() {
                 isGreenLakeDemoAuthenticated ? (
                   <GreenLakeWorkspaces
                     onLogout={handleGreenLakeDemoLogout}
+                    darkMode={darkMode}
+                    onToggleTheme={handleToggleTheme}
                   />
                 ) : (
                   <Navigate to="/greenlake/login" replace />
@@ -293,6 +295,8 @@ function App() {
                 isGreenLakeDemoAuthenticated ? (
                   <GreenLakeWorkspaceDashboard
                     onLogout={handleGreenLakeDemoLogout}
+                    darkMode={darkMode}
+                    onToggleTheme={handleToggleTheme}
                   />
                 ) : (
                   <Navigate to="/greenlake/login" replace />

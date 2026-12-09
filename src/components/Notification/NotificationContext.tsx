@@ -1,32 +1,15 @@
 
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useState,
   type ReactNode,
 } from "react";
 import { Notification } from "grommet";
-
-export type NotificationStatus =
-  | "normal"
-  | "info"
-  | "warning"
-  | "critical";
-
-interface NotificationData {
-  title: string;
-  message: string;
-  status: NotificationStatus;
-}
-
-interface NotificationContextType {
-  showNotification: (notification: NotificationData) => void;
-}
-
-const NotificationContext =
-  createContext<NotificationContextType | undefined>(undefined);
+import {
+  NotificationContext,
+  type NotificationData,
+} from "./notificationStore";
 
 interface NotificationProviderProps {
   children: ReactNode;
@@ -79,14 +62,3 @@ export const NotificationProvider = ({
   );
 };
 
-export const useNotification = () => {
-  const context = useContext(NotificationContext);
-
-  if (!context) {
-    throw new Error(
-      "useNotification must be used within NotificationProvider"
-    );
-  }
-
-  return context;
-};

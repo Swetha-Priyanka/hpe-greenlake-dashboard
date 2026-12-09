@@ -23,7 +23,7 @@ import {
   Trash,
 } from "grommet-icons";
 
-import { useNotification } from "../components/Notification/NotificationContext";
+import { useNotification } from "../components/Notification/useNotification";
 
 import {
   getDevices,
@@ -177,7 +177,11 @@ const DeviceOnboarding = () => {
   }, []);
 
   useEffect(() => {
-    void loadDevices();
+    const timeoutId = window.setTimeout(() => {
+      void loadDevices();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [loadDevices]);
 
   // Scroll to edit form
